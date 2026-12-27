@@ -1,0 +1,36 @@
+﻿<main>
+  <header>
+    <h1>Electricity Bill Tracker</h1>
+    <p>Sample data, Dec 10 to Jan 8. Costs are estimates, not billed amounts.</p>
+  </header>
+
+  @if (data.overBy > 0) {
+    <div class="alert" role="alert">On track to exceed your budget by {{ data.overBy | currency }}</div>
+  }
+
+  <section class="cards">
+    <article><span>Monthly budget</span><strong>{{ budget | currency }}</strong></article>
+    <article><span>Latest day usage ({{ data.latest.date }})</span><strong>{{ data.latest.kwh | number:'1.1-1' }} kWh</strong></article>
+    <article><span>Latest day est. cost</span><strong>{{ data.latest.cost | currency }}</strong></article>
+    <article><span>Spent this cycle (est.)</span><strong>{{ data.spent | currency }}</strong></article>
+    <article><span>Remaining budget</span><strong>{{ data.remaining | currency }}</strong></article>
+    <article [class.over]="data.overBy > 0"><span>Projected bill</span><strong>{{ data.projected | currency }}</strong></article>
+  </section>
+
+  @for (chart of charts; track chart.title) {
+    <section class="panel">
+      <h2>{{ chart.title }}</h2>
+      <div class="chart">
+        @for (bar of chart.bars; track $index) {
+          <div class="bar" [class.over]="bar.over" [style.height.%]="bar.height" [title]="bar.label"></div>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="panel">
+    <h2>SMS preview (not sent)</h2>
+    <p class="sms">You have used an estimated {{ data.spent | currency }} of your {{ budget | currency }} budget.
+      Projected bill: {{ data.projected | currency }}.</p>
+  </section>
+</main>
