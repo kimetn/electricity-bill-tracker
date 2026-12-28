@@ -10,6 +10,9 @@ record History(List<Observation> bills, List<Day> days, int duplicates, int corr
 
 class Ledger {
     private Budget budget;
+    Preferences preferences=new Preferences(null,false,LocalTime.of(9,0),false);
+    final Set<LocalDate> generated=new HashSet<>();
+    final List<Notice> history=new ArrayList<>();
     synchronized Dashboard dashboard(Budget update){
         var plan=update==null?budget:update;
         var report=Forecast.report(merge(List.of()),plan==null?null:plan.start(),plan==null?null:plan.length(),null);

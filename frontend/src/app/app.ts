@@ -52,11 +52,45 @@ export class App {
   history = signal<History | null>(null);
   http = inject(HttpClient);
   api = inject(API);
+  inbox = signal<Inbox | null>(null);
+  phone = '';
+  consent = false;
+  warnings = false;
+  time = '09:00';
+  smsMessage = signal('');
+  sms(action = '') {
+    const body =
+      action === 'save'
+        ? { phone: this.phone, time: this.time, consent: this.consent, warningsOnly: this.warnings }
+        : action === 'stop'
+          ? { consent: false }
+          : null;
+    this.http
+      .post<Inbox>(this.api + '/sms?preview=' + (action === 'preview'), body, {
+        withCredentials: true,
+      })
+      .subscribe({
+        next: (r) => {
+          this.smsMessage.set(
+            action === 'preview' && this.inbox()?.history.length === r.history.length
+              ? 'No new preview. Check consent, budget, coverage, warning settings and prior previews.'
+              : '',
+          );
+          this.inbox.set(r);
+          this.phone = '';
+          this.consent = false;
+          this.time = r.time?.slice(0, 5) || '09:00';
+          this.warnings = r.warningsOnly;
+        },
+        error: () => this.smsMessage.set('Check the server, time and US number.'),
+      });
+  }
   constructor() {
     this.http.get<History>(this.api + '/history', { withCredentials: true }).subscribe({
       next: (r) => {
         if (!this.history() && (r.days.length || r.bills.length)) {
           this.history.set(r);
+          this.sms();
           this.estimate();
         }
       },
@@ -138,4 +172,10 @@ interface Dashboard {
     length: number | null;
     thresholds: number[];
   };
+}
+interface Inbox {
+  enabled: boolean;
+  time: string;
+  warningsOnly: boolean;
+  history: { created: string; status: string; text: string }[];
 }

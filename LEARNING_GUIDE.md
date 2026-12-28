@@ -24,3 +24,6 @@ POST /api/forecast defaults to the previous cycle length and last positive-usage
 
 ## Phase 5
 Set amount, optional start and length, select thresholds and save. POST /api/budget uses the session ledger. Budget.assess floors the nonnegative daily allowance to cents and compares the latest day with 150% of the preceding seven-day mean. Practice by testing a missing day. Knowledge check: Why floor cents? What if no days remain? When is a threshold reached? Why require seven prior days? What changes when the cycle start moves?
+
+## Phase 6
+POST /api/sms configures consent, phone, time and warningsOnly. Use +1 and ten digits, enable simulation, then Preview (?preview=true). Refresh history or opt out. Notifications checks every 30 seconds for yesterday in New York. One preview per observation date including manual requests. Only active session state is retained. Failed attempts are marked and suppressed. Practice by testing a missing day. Knowledge check: Why check dates? What happens on opt-out? What prevents duplicates? Why inject delivery? Why skip missing days?

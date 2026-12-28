@@ -17,7 +17,14 @@ public class Tracker {
 @CrossOrigin(origins="http://localhost:4200",allowCredentials="true")
 class Api {
     private final ConEd parser;
-    Api(ConEd parser) { this.parser = parser; }
+    private final Notifications sms;
+    Api(ConEd parser,Notifications sms) { this.parser = parser; this.sms=sms; }
+
+    @PostMapping("/sms")
+    Inbox inbox(jakarta.servlet.http.HttpSession session,@RequestBody(required=false) Preferences preferences,
+                @RequestParam(name="preview",defaultValue="false") boolean preview){
+        return sms.configure(ledger(session),preferences,preview);
+    }
 
     @GetMapping("/health")
     Map<String,String> health() { return Map.of("status","UP"); }

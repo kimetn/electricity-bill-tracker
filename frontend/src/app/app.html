@@ -4,7 +4,7 @@
     <p>Historical exports · America/New_York · No live meter data</p>
   </header>
   <p role="status">{{ problem() }}</p>
-  <app-upload (imported)="history.set($event); estimate(); offline.set(false)" />
+  <app-upload (imported)="history.set($event); sms(); estimate(); offline.set(false)" />
   @if (history(); as h) {
     <p>{{ h.duplicates }} duplicates · {{ h.corrections }} corrections in last operation</p>
     <section class="panel">
@@ -86,6 +86,39 @@
         }
       } @else {
         Estimate unavailable
+      }
+    </section>
+    <section class="panel">
+      <h2>SMS simulator · no texts sent</h2>
+      <p>
+        Save a budget first. Scheduled previews require complete data through yesterday. Manual
+        previews use the latest eligible export.
+      </p>
+      <form (ngSubmit)="sms('save')">
+        <label
+          >US number<input
+            type="tel"
+            name="phone"
+            placeholder="+1 followed by 10 digits"
+            [(ngModel)]="phone"
+        /></label>
+        <label>New York time<input type="time" name="time" [(ngModel)]="time" /></label>
+        <label><input type="checkbox" name="warn" [(ngModel)]="warnings" />Warnings only</label>
+        <label
+          ><input type="checkbox" name="consent" [(ngModel)]="consent" />I agree to simulated
+          updates</label
+        >
+        <button [disabled]="!consent || !phone || !time">Save preferences</button>
+      </form>
+      <p>
+        {{ inbox()?.enabled ? 'Enabled' : 'Off' }} ·
+        <button (click)="sms('preview')">Preview</button>
+        <button (click)="sms()">Refresh history</button>
+        <button (click)="sms('stop')">Opt out</button>
+      </p>
+      <p role="status">{{ smsMessage() }}</p>
+      @for (m of inbox()?.history; track m.created) {
+        <p class="sms">{{ m.status }} · {{ m.created }}<br />{{ m.text }}</p>
       }
     </section>
     <section class="panel">
