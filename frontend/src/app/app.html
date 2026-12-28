@@ -1,8 +1,9 @@
-﻿<main>
+<main>
   <header>
     <h1>Electricity Bill Tracker</h1>
-    <p>Sample data, Dec 10 to Jan 8. Costs are estimates, not billed amounts.</p>
+    <p>Sample readings Dec 10–26 · cycle Dec 10 to Jan 8. Costs are estimates, not billed amounts.</p>
   </header>
+  <app-upload />
 
   @if (data.overBy > 0) {
     <div class="alert" role="alert">On track to exceed your budget by {{ data.overBy | currency }}</div>

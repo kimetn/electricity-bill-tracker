@@ -1,11 +1,12 @@
-﻿import { Component } from '@angular/core';
+import { Upload } from './upload';
+import { Component } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { summarize } from './billing';
 
 /** Dashboard screen. Uses made-up sample data until file upload is built. */
 @Component({
   selector: 'app-root',
-  imports: [CurrencyPipe, DecimalPipe],
+  imports: [Upload, CurrencyPipe, DecimalPipe],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

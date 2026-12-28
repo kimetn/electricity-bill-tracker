@@ -2,3 +2,15 @@ node_modules/
 .env
 *.csv
 *.zip
+.local/
+.gradle/
+build/
+.idea/
+*.pdf
+*.log
+*.sql.gz
+.env.*
+application-local.*
+*.dump
+*.pid
+ConEd-Data/

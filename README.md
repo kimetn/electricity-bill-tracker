@@ -1,0 +1,14 @@
+# Electricity Bill Tracker
+Local Angular + Spring application for historical Con Edison exports. All monetary projections are estimates. No live meter connection or SMS dispatch.
+
+## Windows quick start
+1. Open this folder in VS Code and choose Terminal → New Terminal. Use Node 26 with npm 11, a Java 21 JDK (set JAVA_HOME), and Git. Run `./scripts/tracker.ps1 check`, then `./scripts/tracker.ps1 install`. The Gradle wrapper downloads Gradle on first use.
+2. Run `./scripts/tracker.ps1 start`. Visit http://localhost:4200 and run `./scripts/tracker.ps1 health`. For separate foreground servers use `frontend` or `backend` instead of start. Stop the background pair with `./scripts/tracker.ps1 stop`.
+3. Choose Browse Files, select a local billing or quarter-hour usage CSV or ZIP and press Upload. Try an empty CSV to check rejection. Limits are 5 MiB input and 10 MiB total expanded, 32 entries. Configure backend/src/main/resources/application.properties and match the Angular limit in upload.ts. Override the Angular API injection token for other local endpoints. Only localhost:4200 is allowed cross-origin.
+4. Use script actions test, test-ui, test-api or build. See LEARNING_GUIDE.md for IDE steps. If tools fail, check JAVA_HOME, npm.cmd and port conflicts. Initial downloads need internet. Keep original files outside the repository.
+
+## Layout and API
+frontend/src/app holds the original Angular screen, sample math and upload control. backend/src/main/java/tracker contains the API and ConEd adapter. postman contains local requests. scripts contains the launcher. Root Markdown files track decisions.
+GET /api/health returns status UP. POST /api/files/upload requires multipart field file. Success includes validated row count. Invalid content returns 400, oversize 413. Only UTF-8 electric billing and 15-minute electric usage exports supported. No raw uploads retained. No database required for validation.
+
+If Angular is already running, leave it open and start only the backend. Allow time for Gradle startup before health. Background logs are in .local.

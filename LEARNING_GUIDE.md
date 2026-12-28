@@ -1,0 +1,17 @@
+# Engineering lab
+From the root in PowerShell, git status -sb checks branch and local changes. git ls-remote --symref origin HEAD confirmed main. In frontend, npm.cmd run build bundles the browser app and npm.cmd test -- --watch=false runs Vitest once. Baseline passed after granting the build access to parent directories. A missing summarize import in a new test caused TS2304. Adding the explicit import fixed it. In backend, .\gradlew.bat build downloads pinned Gradle, compiles with the Java toolchain and runs JUnit. See DEVELOPMENT_PROGRESS for outcomes.
+
+## Phase 1
+Open frontend/src/app/app.ts in VS Code with Ctrl+P. Follow summarize with F12. The 17 sample days are observations within a 30-day cycle. Try changing a sample value locally and inspect the two charts.
+
+## Phase 2
+Browser → HttpClient FormData → Spring MVC Api → ConEd → JSON → Angular signal
+A signal tracks state and marks its readers for rendering. Angular injects HttpClient and the API token. The browser supplies the multipart boundary. finalize clears the busy flag on success or failure. @RestController serializes return values, @RequestParam binds a part, @Component registers a parser for constructor injection and @RestControllerAdvice maps failures without echoing private data. The Gradle platform aligns library versions. Archives are read without extracting entry paths. Count actual bytes because archive metadata can lie.
+
+1. IntelliJ → File → Open → backend → Open as Gradle project. In Settings → Build Tools → Gradle select JDK 21 and wrapper. Reload Gradle. Open Tracker.java and run main with the gutter triangle. Stop the script backend first to avoid port conflicts.
+2. Postman desktop → Import → Files → postman/Tracker.postman_collection.json. Use local storage without sync. Send health. For upload select Body → form-data → file → Select Files, use a synthetic export, Send and inspect JSON. Never use cloud runners or save private paths.
+3. VS Code → Terminal → New Terminal → run git log -1 --oneline. In GitHub open main → Commits and compare the short hash. A local commit alone does not prove a push.
+4. Practice by adding an invalid archive case to ApiTest and running the backend test action.
+
+Questions for phase 1: What is a cycle? Why distinguish sample dates? What changes the projection? What does a pipe format? Why validate NaN?
+Questions for phase 2: Who sets the boundary? Why verify CRC? What does DI replace? Why cap expanded bytes? When does finalize run?

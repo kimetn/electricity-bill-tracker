@@ -1,0 +1,33 @@
+# Code Review Findings
+
+## 1. Sample dates do not match the displayed cycle
+
+**Location:** `frontend/src/app/app.ts:18` and `frontend/src/app/app.html:4`
+
+The sample code creates 17 readings for December 10–26, while the header claims the sample cycle runs from December 10 to January 8.
+
+**Recommended action:** Extend the sample readings through January 8 or update the header to match the actual 17-day sample period.
+
+## 2. Billing settings validation does not reject non-finite values
+
+**Location:** `frontend/src/app/billing.ts:9`
+
+The validation rejects negative or zero-length billing values, but it does not reject `NaN` or `Infinity`. Invalid values can propagate `NaN` totals or projections into the dashboard.
+
+**Recommended action:** Validate `cycleDays`, `rate`, and `budget` with `Number.isFinite()` and verify that `cycleDays > 0`, `rate >= 0`, and `budget >= 0`.
+
+## 3. Usage readings are not validated
+
+**Location:** `frontend/src/app/billing.ts:10`
+
+Negative or `NaN` kWh values are accepted. Negative usage reduces the estimated spending, while `NaN` usage propagates invalid values through calculated totals and projections.
+
+**Recommended action:** Reject readings whose kWh value is not finite and is not greater than or equal to zero. Decide whether invalid readings should throw, be filtered, or be reported by the caller.
+
+## Validation
+
+- The production build passes.
+- All 3 existing unit tests pass.
+
+## Phase 2 verification
+All three issues reproduced by inspection. Header now distinguishes observation dates from cycle dates. billing.ts rejects nonfinite settings and negative or nonfinite usage. Regression tests pass. Sample arithmetic is display-only.
