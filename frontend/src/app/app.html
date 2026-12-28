@@ -3,10 +3,61 @@
     <h1>Electricity Bill Tracker</h1>
     <p>Historical exports · America/New_York · No live meter data</p>
   </header>
+  <p role="status">{{ problem() }}</p>
   <app-upload (imported)="history.set($event); estimate(); offline.set(false)" />
   @if (history(); as h) {
     <p>{{ h.duplicates }} duplicates · {{ h.corrections }} corrections in last operation</p>
     <section class="panel">
+      <h2>Cycle budget</h2>
+      <form #plan="ngForm" (ngSubmit)="plan.valid && estimate(true)">
+        <label
+          >Budget ($)<input
+            name="amount"
+            type="number"
+            required
+            min="0.01"
+            step="0.01"
+            [(ngModel)]="amount"
+        /></label>
+        <label>Start (optional)<input name="start" type="date" [(ngModel)]="start" /></label>
+        <label
+          >Days (optional)<input name="length" type="number" min="1" max="100" [(ngModel)]="length"
+        /></label>
+        <fieldset>
+          <legend>Warn at</legend>
+          @for (level of levels; track level) {
+            <label
+              ><input type="checkbox" [name]="'level' + level" [(ngModel)]="enabled[$index]" />{{
+                level
+              }}%</label
+            >
+          }
+        </fieldset>
+        <button [disabled]="!plan.valid">Save budget</button>
+      </form>
+      @if (saved()) {
+        <p>Saved budget {{ saved() | currency }}</p>
+      }
+      @if (advice(); as a) {
+        <p>
+          Remaining {{ a.remaining | currency }}
+          @if (a.daily !== null) {
+            · Aim for at most {{ a.daily | currency }} per remaining day.
+          }
+        </p>
+        @if (a.reached.length) {
+          <p>Reached {{ a.reached.join('%, ') }}% of budget.</p>
+        }
+        @if (a.over) {
+          <div class="alert">Projected over budget by {{ a.over | currency }}.</div>
+        }
+        @if (a.unusual) {
+          <p>
+            Latest day exceeds the prior week average by over 50%. Check heating and appliance
+            schedules.
+          </p>
+        }
+      }
       <h2>Cycle estimate</h2>
       @if (report(); as r) {
         @if (r.prediction; as p) {

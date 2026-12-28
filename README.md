@@ -18,3 +18,6 @@ Upload both exports in one browser. GET /api/history reads its session. Ledger i
 
 ## Phase 4
 POST /api/forecast defaults to the previous cycle length and last positive-usage bill cost per kWh. It extrapolates contiguous daily mean usage. Optional start and length query parameters and JSON supply, delivery (USD/kWh), fixed (USD/cycle including fees), taxPercent replace the blended model. Enter only verified inputs. Fixed costs accrue pro rata and tax applies uniformly. Forecast.report subtracts actual cost from estimates using only the initial 7, 14 or 21 days and earlier rates.
+
+## Phase 5
+Set amount, optional start and length, select thresholds and save. POST /api/budget uses the session ledger. Budget.assess floors the nonnegative daily allowance to cents and compares the latest day with 150% of the preceding seven-day mean.

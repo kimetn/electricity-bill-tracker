@@ -1,4 +1,5 @@
 import { Upload, History, API } from './upload';
+import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
@@ -7,20 +8,46 @@ import { summarize } from './billing';
 /** Dashboard screen. Uses made-up sample data until file upload is built. */
 @Component({
   selector: 'app-root',
-  imports: [Upload, CurrencyPipe, DecimalPipe],
+  imports: [FormsModule, Upload, CurrencyPipe, DecimalPipe],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
   report = signal<ForecastReport | null>(null);
-  estimate() {
+  amount: number | null = null;
+  start = '';
+  length: number | null = null;
+  levels = [50, 75, 90, 100];
+  enabled = [true, true, true, true];
+  advice = signal<Advice | null>(null);
+  saved = signal<number | null>(null);
+  problem = signal('');
+  estimate(save = false) {
+    this.problem.set('');
+    this.advice.set(null);
+    const request = save
+      ? {
+          amount: this.amount,
+          start: this.start || null,
+          length: this.length,
+          thresholds: this.levels.filter((_, i) => this.enabled[i]),
+        }
+      : null;
     this.report.set(null);
-    this.http
-      .post<ForecastReport>(this.api + '/forecast', null, { withCredentials: true })
-      .subscribe({
-        next: (r) => this.report.set(r),
-        error: () => this.offline.set(true),
-      });
+    this.http.post<Dashboard>(this.api + '/budget', request, { withCredentials: true }).subscribe({
+      next: (r) => {
+        this.report.set(r.report);
+        this.advice.set(r.advice);
+        if (r.budget) {
+          this.amount = r.budget.amount;
+          this.saved.set(this.amount);
+          this.start = r.budget.start || '';
+          this.length = r.budget.length;
+          this.enabled = this.levels.map((t) => r.budget!.thresholds.includes(t));
+        }
+      },
+      error: () => this.problem.set('Check the server, budget and cycle settings.'),
+    });
   }
   history = signal<History | null>(null);
   http = inject(HttpClient);
@@ -33,7 +60,7 @@ export class App {
           this.estimate();
         }
       },
-      error: () => this.offline.set(true),
+      error: () => this.problem.set('Check the server, budget and cycle settings.'),
     });
   }
   offline = signal(false);
@@ -94,4 +121,21 @@ interface ForecastReport {
     effective: number;
   };
   trials: { start: string; days: number; estimate: number; error: number }[];
+}
+interface Advice {
+  remaining: number;
+  daily: number | null;
+  over: number;
+  reached: number[];
+  unusual: boolean;
+}
+interface Dashboard {
+  report: ForecastReport;
+  advice: Advice | null;
+  budget: null | {
+    amount: number;
+    start: string | null;
+    length: number | null;
+    thresholds: number[];
+  };
 }

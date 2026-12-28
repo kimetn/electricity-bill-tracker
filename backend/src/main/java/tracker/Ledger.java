@@ -9,6 +9,13 @@ record Day(LocalDate date, BigDecimal kwh, int missing) {}
 record History(List<Observation> bills, List<Day> days, int duplicates, int corrections) {}
 
 class Ledger {
+    private Budget budget;
+    synchronized Dashboard dashboard(Budget update){
+        var plan=update==null?budget:update;
+        var report=Forecast.report(merge(List.of()),plan==null?null:plan.start(),plan==null?null:plan.length(),null);
+        budget=plan;
+        return new Dashboard(plan,report,plan==null?null:plan.assess(report.prediction()));
+    }
     static final ZoneId NY=ZoneId.of("America/New_York");
     private final TreeMap<LocalDate,Observation> bills=new TreeMap<>();
     private final TreeMap<LocalDateTime,Observation> readings=new TreeMap<>();

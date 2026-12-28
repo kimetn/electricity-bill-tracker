@@ -35,6 +35,11 @@ class Api {
         }
     }
 
+    @PostMapping("/budget")
+    Dashboard budget(jakarta.servlet.http.HttpSession session,@RequestBody(required=false) Budget budget){
+        return ledger(session).dashboard(budget);
+    }
+
     @PostMapping("/forecast")
     Report forecast(jakarta.servlet.http.HttpSession session,
         @RequestParam(name="start",required=false) java.time.LocalDate start,
