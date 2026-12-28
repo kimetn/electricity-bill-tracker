@@ -12,3 +12,6 @@ frontend/src/app holds the original Angular screen, sample math and upload contr
 GET /api/health returns status UP. POST /api/files/upload requires multipart field file. Success includes validated row count. Invalid content returns 400, oversize 413. Only UTF-8 electric billing and 15-minute electric usage exports supported. No raw uploads retained. No database required for validation.
 
 If Angular is already running, leave it open and start only the backend. Allow time for Gradle startup before health. Background logs are in .local.
+
+## Phase 3
+Upload both exports in one browser. GET /api/history reads its session. Ledger indexes bills by start and intervals by local timestamp. Latest import wins. Repeated fall labels remain incomplete. Spring sessions expire and restart clears memory.

@@ -1,7 +1,13 @@
-import { Component, inject, InjectionToken, signal } from '@angular/core';
+import { Component, output, inject, InjectionToken, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
+export interface History {
+  bills: { date: string; end: string; kwh: number; cost: number }[];
+  days: { date: string; kwh: number; missing: number }[];
+  duplicates: number;
+  corrections: number;
+}
 export const API = new InjectionToken<string>('API', {
   factory: () => 'http://localhost:8080/api',
 });
@@ -78,6 +84,7 @@ export const API = new InjectionToken<string>('API', {
   `,
 })
 export class Upload {
+  imported = output<History>();
   private http = inject(HttpClient);
   private api = inject(API);
   file?: File;
@@ -103,13 +110,17 @@ export class Upload {
     this.busy.set(true);
     this.message.set('');
     this.http
-      .post<{ validated: number }>(this.api + '/files/upload', body, { timeout: 30000 })
+      .post<{ validated: number; history: History }>(this.api + '/files/upload', body, {
+        timeout: 30000,
+        withCredentials: true,
+      })
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: (r) => {
           this.file = undefined;
           this.failed.set(false);
-          this.message.set(r.validated + ' records validated. Dashboard still uses samples.');
+          this.imported.emit(r.history);
+          this.message.set(r.validated + ' records processed.');
         },
         error: (e) => {
           this.failed.set(true);

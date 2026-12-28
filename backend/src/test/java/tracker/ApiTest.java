@@ -45,11 +45,11 @@ class ApiTest {
     @Test @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="LOCAL_CHECK",matches=".+")
     void localExports() throws Exception {
         try(var files=Files.list(Path.of(System.getenv("LOCAL_CHECK")))){
-            int count=0;
+            Ledger ledger=new Ledger(); int count=0;
             for(Path f:files.filter(p->p.toString().endsWith(".csv")).toList()){
-                count+=new ConEd(10485760).read("x.csv",Files.readAllBytes(f)).size();
+                var rows=new ConEd(10485760).read("x.csv",Files.readAllBytes(f)); count+=rows.size(); ledger.merge(rows); assertEquals(rows.size(),ledger.merge(rows).duplicates());
             }
-            assertTrue(count>0);
+            assertTrue(count>0); var h=ledger.merge(java.util.List.of()); System.out.println("Bills, days, incomplete: "+h.bills().size()+" "+h.days().size()+" "+h.days().stream().filter(d->d.missing()>0).count());
             System.out.println("Validated record count "+count);
         }
     }

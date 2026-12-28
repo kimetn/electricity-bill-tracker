@@ -31,3 +31,4 @@ Negative or `NaN` kWh values are accepted. Negative usage reduces the estimated 
 
 ## Phase 2 verification
 All three issues reproduced by inspection. Header now distinguishes observation dates from cycle dates. billing.ts rejects nonfinite settings and negative or nonfinite usage. Regression tests pass. Sample arithmetic is display-only.
+3. Add session Ledger and history UI, merge corrections and flag DST gaps. Both builds, 4 Java and 5 Angular tests passed. Fall repeats lack offsets.

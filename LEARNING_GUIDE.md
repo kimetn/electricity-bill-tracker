@@ -15,3 +15,6 @@ A signal tracks state and marks its readers for rendering. Angular injects HttpC
 
 Questions for phase 1: What is a cycle? Why distinguish sample dates? What changes the projection? What does a pipe format? Why validate NaN?
 Questions for phase 2: Who sets the boundary? Why verify CRC? What does DI replace? Why cap expanded bytes? When does finalize run?
+
+## Phase 3
+Upload both exports in one browser. GET /api/history reads its session. Ledger indexes bills by start and intervals by local timestamp. Latest import wins. Repeated fall labels remain incomplete. Spring sessions expire and restart clears memory. Practice by testing a missing day. Knowledge check: Why use a TreeMap? What is an interval? Why can a day have 92 slots? How are corrections applied? Why avoid prorating bills?

@@ -14,7 +14,7 @@ public class Tracker {
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins="http://localhost:4200")
+@CrossOrigin(origins="http://localhost:4200",allowCredentials="true")
 class Api {
     private final ConEd parser;
     Api(ConEd parser) { this.parser = parser; }
@@ -23,8 +23,21 @@ class Api {
     Map<String,String> health() { return Map.of("status","UP"); }
 
     @PostMapping("/files/upload")
-    Object upload(@RequestParam("file") MultipartFile file) throws Exception {
-        return Map.of("validated", parser.read(file.getOriginalFilename(), file.getBytes()).size());
+    Object upload(@RequestParam("file") MultipartFile file, jakarta.servlet.http.HttpSession session) throws Exception {
+        var rows=parser.read(file.getOriginalFilename(), file.getBytes());
+        return Map.of("validated",rows.size(),"history",ledger(session).merge(rows));
+    }
+
+    static Ledger ledger(jakarta.servlet.http.HttpSession session){
+        synchronized(session){
+            if(session.getAttribute("ledger")==null) session.setAttribute("ledger",new Ledger());
+            return (Ledger)session.getAttribute("ledger");
+        }
+    }
+
+    @GetMapping("/history")
+    History history(jakarta.servlet.http.HttpSession session){
+        return ledger(session).merge(java.util.List.of());
     }
 }
 
