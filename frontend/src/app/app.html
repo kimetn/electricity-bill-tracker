@@ -3,9 +3,40 @@
     <h1>Electricity Bill Tracker</h1>
     <p>Historical exports · America/New_York · No live meter data</p>
   </header>
-  <app-upload (imported)="history.set($event); offline.set(false)" />
+  <app-upload (imported)="history.set($event); estimate(); offline.set(false)" />
   @if (history(); as h) {
     <p>{{ h.duplicates }} duplicates · {{ h.corrections }} corrections in last operation</p>
+    <section class="panel">
+      <h2>Cycle estimate</h2>
+      @if (report(); as r) {
+        @if (r.prediction; as p) {
+          <p>{{ p.start }} through {{ p.through }} · assumed {{ p.days }}-day cycle</p>
+          <p>Last complete day {{ p.latestUsage }} kWh · estimated {{ p.latestCost | currency }}</p>
+          <p>
+            Estimated spend {{ p.spent | currency }} · projection
+            <strong>{{ p.projected | currency }}</strong>
+          </p>
+          <small
+            >Based on prior bill average
+            {{ p.effective | currency: 'USD' : 'symbol' : '1.4-4' }}/kWh. This is an estimate, not a
+            tariff.</small
+          >
+        } @else {
+          A previous bill and complete readings from cycle start are needed.
+        }
+        <h2>Historical forecast checks</h2>
+        @for (t of r.trials; track $index) {
+          <p>
+            {{ t.start }} · {{ t.days }} days · predicted {{ t.estimate | currency }} · error
+            {{ t.error | currency }}
+          </p>
+        } @empty {
+          No eligible historical windows.
+        }
+      } @else {
+        Estimate unavailable
+      }
+    </section>
     <section class="panel">
       <h2>Actual billed charges</h2>
       @for (b of h.bills; track b.date) {

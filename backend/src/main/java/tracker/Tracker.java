@@ -35,6 +35,14 @@ class Api {
         }
     }
 
+    @PostMapping("/forecast")
+    Report forecast(jakarta.servlet.http.HttpSession session,
+        @RequestParam(name="start",required=false) java.time.LocalDate start,
+        @RequestParam(name="length",required=false) Integer length,
+        @RequestBody(required=false) Prices prices){
+        return Forecast.report(history(session),start,length,prices);
+    }
+
     @GetMapping("/history")
     History history(jakarta.servlet.http.HttpSession session){
         return ledger(session).merge(java.util.List.of());

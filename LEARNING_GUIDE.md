@@ -18,3 +18,6 @@ Questions for phase 2: Who sets the boundary? Why verify CRC? What does DI repla
 
 ## Phase 3
 Upload both exports in one browser. GET /api/history reads its session. Ledger indexes bills by start and intervals by local timestamp. Latest import wins. Repeated fall labels remain incomplete. Spring sessions expire and restart clears memory. Practice by testing a missing day. Knowledge check: Why use a TreeMap? What is an interval? Why can a day have 92 slots? How are corrections applied? Why avoid prorating bills?
+
+## Phase 4
+POST /api/forecast defaults to the previous cycle length and last positive-usage bill cost per kWh. It extrapolates contiguous daily mean usage. Optional start and length query parameters and JSON supply, delivery (USD/kWh), fixed (USD/cycle including fees), taxPercent replace the blended model. Enter only verified inputs. Fixed costs accrue pro rata and tax applies uniformly. Forecast.report subtracts actual cost from estimates using only the initial 7, 14 or 21 days and earlier rates. Practice by testing a missing day. Knowledge check: Why decimal math? What causes leakage? When does estimation stop? How are fees allocated? What does positive error mean?

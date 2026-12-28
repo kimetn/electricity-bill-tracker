@@ -12,13 +12,26 @@ import { summarize } from './billing';
   styleUrl: './app.scss',
 })
 export class App {
+  report = signal<ForecastReport | null>(null);
+  estimate() {
+    this.report.set(null);
+    this.http
+      .post<ForecastReport>(this.api + '/forecast', null, { withCredentials: true })
+      .subscribe({
+        next: (r) => this.report.set(r),
+        error: () => this.offline.set(true),
+      });
+  }
   history = signal<History | null>(null);
   http = inject(HttpClient);
   api = inject(API);
   constructor() {
     this.http.get<History>(this.api + '/history', { withCredentials: true }).subscribe({
       next: (r) => {
-        if (!this.history() && (r.days.length || r.bills.length)) this.history.set(r);
+        if (!this.history() && (r.days.length || r.bills.length)) {
+          this.history.set(r);
+          this.estimate();
+        }
       },
       error: () => this.offline.set(true),
     });
@@ -68,4 +81,17 @@ export class App {
       })),
     },
   ];
+}
+interface ForecastReport {
+  prediction: null | {
+    start: string;
+    days: number;
+    through: string;
+    spent: number;
+    projected: number;
+    latestCost: number;
+    latestUsage: number;
+    effective: number;
+  };
+  trials: { start: string; days: number; estimate: number; error: number }[];
 }
