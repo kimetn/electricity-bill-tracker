@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Local electricity tracker",
+    "name": "Local electricity tracker (demo mode)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -18,6 +18,13 @@
       }
     },
     {
+      "name": "session",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/session"
+      }
+    },
+    {
       "name": "files/upload",
       "request": {
         "method": "POST",
@@ -31,6 +38,85 @@
               "src": []
             }
           ]
+        }
+      }
+    },
+    {
+      "name": "history",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/history"
+      }
+    },
+    {
+      "name": "sync",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/sync"
+      }
+    },
+    {
+      "name": "forecast",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/forecast"
+      }
+    },
+    {
+      "name": "budget",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/budget",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\":150,\"thresholds\":[50,75,90,100]}"
+        }
+      }
+    },
+    {
+      "name": "sms",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/sms",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"phone\":\"+12025550123\",\"consent\":true,\"time\":\"09:00\",\"warningsOnly\":false}"
+        }
+      }
+    },
+    {
+      "name": "sms?preview=true",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/sms?preview=true"
+      }
+    },
+    {
+      "name": "opt out",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/sms",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"consent\":false}"
         }
       }
     }

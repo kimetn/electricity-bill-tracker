@@ -10,19 +10,19 @@ record History(List<Observation> bills, List<Day> days, int duplicates, int corr
 
 class Ledger {
     private Budget budget;
-    long revision;
+    long revision; final Set<String> imports=new HashSet<>();
     Runnable persist=()->{};
     synchronized Snapshot snapshot(){
         var all=new ArrayList<>(bills.values());
         all.addAll(readings.values());
-        return new Snapshot(all,budget,preferences,List.copyOf(history),Set.copyOf(generated));
+        return new Snapshot(all,budget,preferences,List.copyOf(history),Set.copyOf(generated),Set.copyOf(imports));
     }
     synchronized void restore(Snapshot data){
         merge(data.rows());
         budget=data.budget();
         preferences=data.preferences();
         history.addAll(data.notices());
-        generated.addAll(data.generated());
+        generated.addAll(data.generated()); if(data.imports()!=null)imports.addAll(data.imports());
     }
     Preferences preferences=new Preferences(null,false,LocalTime.of(9,0),false);
     final Set<LocalDate> generated=new HashSet<>();

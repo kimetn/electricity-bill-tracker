@@ -2,9 +2,27 @@
   <header>
     <h1>Electricity Bill Tracker</h1>
     <p>Historical exports · America/New_York · No live meter data</p>
+    @if (sync(); as state) {
+      @if (state.enabled) {
+        <p>
+          Local folder · checked {{ state.checked }} · {{ state.failed }} failed. Refresh to see new
+          imports.
+        </p>
+      }
+      @if (state.latest) {
+        <p>
+          Latest complete day {{ state.latest }}
+          @if (state.stale) {
+            · Older than yesterday
+          }
+        </p>
+      }
+    }
   </header>
   <p role="status">{{ problem() }}</p>
-  <app-upload (imported)="history.set($event); sms(); estimate(); offline.set(false)" />
+  <app-upload
+    (imported)="history.set($event); freshness(); sms(); estimate(); offline.set(false)"
+  />
   @if (history(); as h) {
     <p>{{ h.duplicates }} duplicates · {{ h.corrections }} corrections in last operation</p>
     <section class="panel">

@@ -85,7 +85,20 @@ export class App {
         error: () => this.smsMessage.set('Check the server, time and US number.'),
       });
   }
+  sync = signal<{
+    enabled: boolean;
+    checked: string;
+    failed: number;
+    latest: string;
+    stale: boolean;
+  } | null>(null);
+  freshness() {
+    this.http
+      .get<NonNullable<ReturnType<typeof this.sync>>>(this.api + '/sync', { withCredentials: true })
+      .subscribe({ next: (r) => this.sync.set(r), error: () => this.sync.set(null) });
+  }
   constructor() {
+    this.freshness();
     this.http.get<History>(this.api + '/history', { withCredentials: true }).subscribe({
       next: (r) => {
         if (!this.history() && (r.days.length || r.bills.length)) {

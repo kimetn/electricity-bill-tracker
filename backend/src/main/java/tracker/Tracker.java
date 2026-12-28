@@ -26,6 +26,12 @@ class Api {
         return sms.configure(ledger(session),preferences,preview);
     }
 
+    @org.springframework.beans.factory.annotation.Autowired FolderImport folder;
+    @GetMapping("/sync")
+    SyncStatus sync(java.security.Principal user,jakarta.servlet.http.HttpSession session){
+        return folder.status(user==null?null:user.getName(),history(session));
+    }
+
     @GetMapping("/health")
     Map<String,String> health() { return Map.of("status","UP"); }
 

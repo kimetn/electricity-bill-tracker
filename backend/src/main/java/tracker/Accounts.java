@@ -11,7 +11,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 import static tracker.ConEd.check;
 
-record Snapshot(List<Observation> rows,Budget budget,Preferences preferences,List<Notice> notices,Set<java.time.LocalDate> generated){}
+record Snapshot(List<Observation> rows,Budget budget,Preferences preferences,List<Notice> notices,Set<java.time.LocalDate> generated,Set<String> imports){}
 
 @Repository
 @Profile("accounts")
@@ -47,6 +47,16 @@ class Accounts implements UserDetailsService {
             }
         }catch(SQLException e){throw new IllegalStateException("Authentication unavailable");}
         throw new UsernameNotFoundException("Login failed");
+    }
+
+    String owner(String key) throws SQLException{
+        try(var db=open();var query=db.prepareStatement("SELECT username FROM tracker_account WHERE folder_key=?::uuid")){
+            query.setString(1,key);
+            try(var result=query.executeQuery()){
+                check(result.next());
+                return result.getString(1);
+            }
+        }
     }
 
     Ledger ledger(String name){ return active.computeIfAbsent(name,this::load); }
