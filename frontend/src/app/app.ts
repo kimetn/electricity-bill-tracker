@@ -7,7 +7,7 @@ import { summarize } from './billing';
 
 /** Dashboard screen. Uses made-up sample data until file upload is built. */
 @Component({
-  selector: 'app-root',
+  selector: 'tracker-dashboard',
   imports: [FormsModule, Upload, CurrencyPipe, DecimalPipe],
   templateUrl: './app.html',
   styleUrl: './app.scss',

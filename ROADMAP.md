@@ -10,5 +10,5 @@ Each row depends on the preceding data capabilities. External delivery is option
 |Phase 5: Budget management and alerts|Cycle settings, thresholds, anomalies and advice|Complete|
 |Phase 6: SMS notification simulation|Opt-in scheduled previews, history, dedup and opt-out|Complete|
 |Phase 7: Live SMS delivery|Authorized free commercial provider and verified delivery|Blocked|
-|Phase 8: Database integration and user authentication|PostgreSQL migrations, registration, isolation and persistence|Pending|
+|Phase 8: Database integration and user authentication|PostgreSQL migrations, registration, isolation and persistence|Complete|
 |Phase 9: Automated utility integration|Local folder sync and freshness, authorized API separately|Pending|

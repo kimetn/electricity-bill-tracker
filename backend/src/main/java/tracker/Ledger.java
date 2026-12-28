@@ -10,13 +10,27 @@ record History(List<Observation> bills, List<Day> days, int duplicates, int corr
 
 class Ledger {
     private Budget budget;
+    long revision;
+    Runnable persist=()->{};
+    synchronized Snapshot snapshot(){
+        var all=new ArrayList<>(bills.values());
+        all.addAll(readings.values());
+        return new Snapshot(all,budget,preferences,List.copyOf(history),Set.copyOf(generated));
+    }
+    synchronized void restore(Snapshot data){
+        merge(data.rows());
+        budget=data.budget();
+        preferences=data.preferences();
+        history.addAll(data.notices());
+        generated.addAll(data.generated());
+    }
     Preferences preferences=new Preferences(null,false,LocalTime.of(9,0),false);
     final Set<LocalDate> generated=new HashSet<>();
     final List<Notice> history=new ArrayList<>();
     synchronized Dashboard dashboard(Budget update){
         var plan=update==null?budget:update;
         var report=Forecast.report(merge(List.of()),plan==null?null:plan.start(),plan==null?null:plan.length(),null);
-        budget=plan;
+        budget=plan; if(update!=null)persist.run();
         return new Dashboard(plan,report,plan==null?null:plan.assess(report.prediction()));
     }
     static final ZoneId NY=ZoneId.of("America/New_York");
@@ -45,7 +59,7 @@ class Ledger {
         if(!nextReadings.isEmpty())
             check(nextReadings.firstKey().plusYears(12).isAfter(nextReadings.lastKey()));
         bills.clear(); bills.putAll(nextBills);
-        readings.clear(); readings.putAll(nextReadings);
+        readings.clear(); readings.putAll(nextReadings); if(!rows.isEmpty())persist.run();
         return new History(List.copyOf(bills.values()),daily(),duplicates,corrections);
     }
 

@@ -24,7 +24,7 @@ class Notifications {
 
     synchronized Inbox configure(Ledger ledger,Preferences input,boolean preview){
         if(input!=null){
-            ledger.preferences=input;
+            synchronized(ledger){ledger.preferences=input; ledger.persist.run();}
             if(input.consent())sessions.add(ledger); else sessions.remove(ledger);
         }
         if(preview)generate(ledger,ZonedDateTime.now(Ledger.NY),true,provider);
@@ -39,6 +39,7 @@ class Notifications {
     }
 
     static void generate(Ledger ledger,ZonedDateTime now,boolean manual,Delivery delivery){
+        synchronized(ledger){
         var pref=ledger.preferences;
         if(!pref.consent() || (!manual && now.toLocalTime().isBefore(pref.time())))return;
         var dashboard=ledger.dashboard(null);
@@ -59,6 +60,6 @@ class Notifications {
         try { status=delivery.deliver(pref.phone(),text); }
         catch(RuntimeException ignored){status="FAILED";}
         ledger.history.addFirst(new Notice(now.toInstant(),status,text));
-        if(ledger.history.size()>90)ledger.history.removeLast();
+        if(ledger.history.size()>90)ledger.history.removeLast(); ledger.persist.run(); }
     }
 }

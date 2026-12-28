@@ -7,7 +7,7 @@ import org.springframework.web.multipart.*;
 import org.springframework.http.ResponseEntity;
 import java.util.Map;
 
-@SpringBootApplication
+@SpringBootApplication(exclude=org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration.class)
 public class Tracker {
     public static void main(String[] args) { SpringApplication.run(Tracker.class, args); }
 }
@@ -35,7 +35,9 @@ class Api {
         return Map.of("validated",rows.size(),"history",ledger(session).merge(rows));
     }
 
-    static Ledger ledger(jakarta.servlet.http.HttpSession session){
+    @org.springframework.beans.factory.annotation.Autowired java.util.Optional<Accounts> accounts;
+    Ledger ledger(jakarta.servlet.http.HttpSession session){
+        if(accounts.isPresent())return accounts.get().ledger(org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName());
         synchronized(session){
             if(session.getAttribute("ledger")==null) session.setAttribute("ledger",new Ledger());
             return (Ledger)session.getAttribute("ledger");
